@@ -7,7 +7,48 @@
   font-family: var(--cv-font-sans);
   position: relative;
   overflow: hidden;
+  isolation: isolate;
 }
+
+/* Container-Lines Structural Guides (Desktop) */
+.containerLines::before,
+.containerLines::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--cv-border-subtle);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.containerLines::before {
+  left: max(var(--cv-space-6), calc((100vw - var(--cv-container-max-width)) / 2));
+}
+
+.containerLines::after {
+  right: max(var(--cv-space-6), calc((100vw - var(--cv-container-max-width)) / 2));
+}
+
+/* Corner Squares on Architectural Frame */
+.cornerSquares {
+  position: relative;
+}
+
+.cornerSquare {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--cv-border-strong);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cornerTL { top: 0; left: 0; }
+.cornerTR { top: 0; right: 0; }
+.cornerBL { bottom: 0; left: 0; }
+.cornerBR { bottom: 0; right: 0; }
 
 /* Dynamic WebGL ASCII Background */
 .asciiBackground {
@@ -76,18 +117,12 @@
   background-color: var(--cv-bg-surface);
   border: 1px solid var(--cv-border-default);
   border-radius: var(--cv-radius-full);
+  font-family: var(--cv-font-mono, monospace);
   font-size: var(--cv-text-12);
   font-weight: 500;
   color: var(--cv-text-secondary);
   box-shadow: var(--cv-shadow-sm);
   margin-bottom: var(--cv-space-6);
-}
-
-.statusDot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--cv-radius-full);
-  background-color: var(--cv-status-success-text);
 }
 
 .heroTitle {
@@ -186,8 +221,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--cv-text-12);
-  color: var(--cv-status-success-text);
+  font-family: var(--cv-font-mono, monospace);
+  font-size: 11px;
+  color: var(--cv-text-muted);
   font-weight: 500;
 }
 
@@ -237,6 +273,7 @@
 }
 
 .tabStepNumber {
+  font-family: var(--cv-font-mono, monospace);
   font-size: var(--cv-text-12);
   font-weight: 600;
   color: var(--cv-brand-500);
@@ -262,6 +299,8 @@
   justify-content: space-between;
   border-bottom: 1px solid var(--cv-border-subtle);
   padding-bottom: var(--cv-space-3);
+  gap: var(--cv-space-2);
+  flex-wrap: wrap;
 }
 
 .viewportTitle {
@@ -271,6 +310,12 @@
   display: flex;
   align-items: center;
   gap: var(--cv-space-2);
+}
+
+.viewportMeta {
+  font-family: var(--cv-font-mono, monospace);
+  font-size: var(--cv-text-12);
+  color: var(--cv-text-muted);
 }
 
 .viewportGrid {
@@ -320,10 +365,11 @@
 }
 
 .transcriptSpeaker {
+  font-family: var(--cv-font-mono, monospace);
   font-size: var(--cv-text-12);
   font-weight: 600;
   color: var(--cv-brand-500);
-  min-width: 80px;
+  min-width: 84px;
   text-transform: uppercase;
   letter-spacing: var(--cv-tracking-tight);
 }
@@ -342,6 +388,8 @@
   max-width: var(--cv-container-max-width);
   margin: 0 auto var(--cv-space-16);
   padding: 0 var(--cv-space-6);
+  position: relative;
+  z-index: 1;
 }
 
 .metricCard {
@@ -353,6 +401,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--cv-space-1);
+  box-shadow: var(--cv-shadow-sm);
 }
 
 .metricValue {
@@ -378,21 +427,13 @@
   margin: 0 auto var(--cv-space-16);
   padding: 0 var(--cv-space-6);
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .sectionHeader {
   text-align: center;
   margin-bottom: var(--cv-space-10);
-}
-
-.sectionBadge {
-  display: inline-block;
-  font-size: var(--cv-text-12);
-  font-weight: 600;
-  color: var(--cv-brand-500);
-  text-transform: uppercase;
-  letter-spacing: var(--cv-tracking-tight);
-  margin-bottom: var(--cv-space-2);
 }
 
 .sectionTitle {
@@ -411,25 +452,47 @@
   line-height: 1.5;
 }
 
-/* 3-Pillar Journey Grid */
-.journeyGrid {
+/* 3-Pillar Numbered Lifecycle Track (Split Architectural Spec) */
+.lifecycleGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--cv-space-6);
+  gap: var(--cv-space-8);
+  border-top: 1px solid var(--cv-border-default);
+  padding-top: var(--cv-space-8);
 }
 
-.journeyCard {
-  background-color: var(--cv-bg-surface);
-  border: 1px solid var(--cv-border-default);
-  border-radius: var(--cv-radius-lg);
-  padding: var(--cv-space-6);
+.lifecycleStep {
   display: flex;
   flex-direction: column;
-  transition: border-color var(--cv-transition-fast);
+  padding-right: var(--cv-space-4);
 }
 
-.journeyCard:hover {
-  border-color: var(--cv-border-strong);
+.lifecycleMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--cv-space-4);
+  padding-bottom: var(--cv-space-2);
+  border-bottom: 1px solid var(--cv-border-subtle);
+}
+
+.stepMarker {
+  font-family: var(--cv-font-mono, monospace);
+  font-size: var(--cv-text-20);
+  font-weight: 600;
+  color: var(--cv-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepRoleTag {
+  font-family: var(--cv-font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cv-brand-500);
+  background: var(--cv-brand-primary-active-bg);
+  border: 1px solid var(--cv-brand-primary-active-border);
+  padding: 2px 8px;
+  border-radius: var(--cv-radius-sm);
 }
 
 .journeyIconBox {
@@ -456,7 +519,7 @@
 .journeyCardDesc {
   font-size: var(--cv-text-13);
   color: var(--cv-text-secondary);
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0 0 var(--cv-space-6) 0;
   flex: 1;
 }
@@ -488,19 +551,147 @@
   flex-shrink: 0;
 }
 
-/* 10-Level Hierarchy Section */
+/* Authoritative System Boundaries (Operational Enterprise AI Disclosures) */
+.boundariesList {
+  background-color: var(--cv-bg-surface);
+  border: 1px solid var(--cv-border-default);
+  border-radius: var(--cv-radius-lg);
+  box-shadow: var(--cv-shadow-sm);
+  overflow: hidden;
+}
+
+.boundaryRow {
+  border-bottom: 1px solid var(--cv-border-subtle);
+  transition: background-color var(--cv-transition-fast);
+}
+
+.boundaryRow:last-child {
+  border-bottom: none;
+}
+
+.boundaryRowOpen {
+  background-color: var(--cv-bg-surface-subtle);
+}
+
+.boundaryTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--cv-space-4);
+  padding: var(--cv-space-5) var(--cv-space-6);
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--cv-text-primary);
+  transition: background-color var(--cv-transition-fast);
+}
+
+.boundaryTrigger:hover {
+  background-color: var(--cv-bg-surface-hover);
+}
+
+.boundaryNumber {
+  font-family: var(--cv-font-mono, monospace);
+  font-size: var(--cv-text-13);
+  font-weight: 600;
+  color: var(--cv-brand-500);
+  font-variant-numeric: tabular-nums;
+  min-width: 24px;
+}
+
+.boundaryHeadingGroup {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.boundaryTitle {
+  font-size: var(--cv-text-14);
+  font-weight: 600;
+  color: var(--cv-text-primary);
+}
+
+.boundarySummary {
+  font-size: var(--cv-text-13);
+  color: var(--cv-text-secondary);
+}
+
+.boundaryChevron {
+  color: var(--cv-text-muted);
+  display: inline-flex;
+  transition: transform var(--cv-transition-fast);
+}
+
+.boundaryChevronOpen {
+  transform: rotate(90deg);
+  color: var(--cv-brand-500);
+}
+
+.boundaryDetails {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--cv-space-4);
+  padding: 0 var(--cv-space-6) var(--cv-space-5) calc(var(--cv-space-6) + 24px + var(--cv-space-4));
+}
+
+.boundarySpecCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--cv-space-3);
+  background-color: var(--cv-bg-surface);
+  border: 1px solid var(--cv-border-subtle);
+  border-radius: var(--cv-radius-md);
+}
+
+.boundarySpecLabel {
+  font-family: var(--cv-font-mono, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--cv-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.boundarySpecValue {
+  font-size: var(--cv-text-12);
+  color: var(--cv-text-secondary);
+  line-height: 1.45;
+}
+
+/* 10-Level Hierarchy Section with Compositor Scroll Progress Rail */
 .hierarchyCard {
   background-color: var(--cv-bg-surface);
   border: 1px solid var(--cv-border-default);
   border-radius: var(--cv-radius-lg);
   padding: var(--cv-space-8);
+  box-shadow: var(--cv-shadow-sm);
+}
+
+.levelTimelineRail {
+  position: relative;
+  height: 3px;
+  width: 100%;
+  background-color: var(--cv-border-subtle);
+  border-radius: var(--cv-radius-full);
+  overflow: hidden;
+  margin-bottom: var(--cv-space-6);
+}
+
+.levelTimelineFill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--cv-brand-500);
+  transform-origin: left center;
+  transform: scaleX(0.12);
+  will-change: transform;
 }
 
 .levelsTrack {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: var(--cv-space-3);
-  margin-top: var(--cv-space-6);
 }
 
 .levelItem {
@@ -542,7 +733,7 @@
   color: var(--cv-brand-400);
 }
 
-/* Specialization Domains Grid */
+/* Specialization Domains Grid with Pointer Flashlight Rim */
 .domainsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -550,6 +741,7 @@
 }
 
 .domainCard {
+  position: relative;
   background-color: var(--cv-bg-surface);
   border: 1px solid var(--cv-border-default);
   border-radius: var(--cv-radius-lg);
@@ -557,9 +749,50 @@
   text-decoration: none;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--cv-shadow-sm);
+  overflow: hidden;
   transition:
     border-color var(--cv-transition-fast),
     background-color var(--cv-transition-fast);
+}
+
+.domainCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--cv-flashlight-x, -999px) var(--cv-flashlight-y, -999px),
+    rgba(99, 102, 241, 0.08),
+    transparent 70%
+  );
+  opacity: var(--cv-flashlight-opacity, 0);
+  transition: opacity var(--cv-transition-normal);
+  pointer-events: none;
+}
+
+.domainCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--cv-flashlight-x, -999px) var(--cv-flashlight-y, -999px),
+    rgba(99, 102, 241, 0.55),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: var(--cv-flashlight-opacity, 0);
+  transition: opacity var(--cv-transition-normal);
+  pointer-events: none;
 }
 
 .domainCard:hover {
@@ -604,6 +837,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-shadow: var(--cv-shadow-md);
+  position: relative;
+  z-index: 1;
 }
 
 .ctaTitle {
@@ -622,8 +858,19 @@
   line-height: 1.5;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .domainCard::before,
+  .domainCard::after {
+    display: none;
+  }
+}
+
 /* Responsive Rules */
 @media (max-width: 960px) {
+  .containerLines::before,
+  .containerLines::after {
+    display: none;
+  }
   .kernelBody {
     flex-direction: column;
   }
@@ -638,9 +885,13 @@
     flex: 1;
     min-width: 140px;
   }
-  .journeyGrid,
+  .lifecycleGrid,
   .domainsGrid {
     grid-template-columns: 1fr;
+  }
+  .boundaryDetails {
+    grid-template-columns: repeat(2, 1fr);
+    padding-left: var(--cv-space-6);
   }
   .levelsTrack {
     grid-template-columns: repeat(2, 1fr);
@@ -651,7 +902,8 @@
 }
 
 @media (max-width: 640px) {
-  .metricsGrid {
+  .metricsGrid,
+  .boundaryDetails {
     grid-template-columns: 1fr;
   }
   .levelsTrack {

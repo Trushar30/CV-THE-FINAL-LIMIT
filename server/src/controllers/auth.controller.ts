@@ -12,20 +12,24 @@ import { AppError } from '../utils/errors.js';
 export const REFRESH_COOKIE_NAME = 'refreshToken';
 
 export function getRefreshTokenCookieOptions(expiresAt: Date): CookieOptions {
+  const secure = env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production';
+  const sameSite = env.COOKIE_SAME_SITE ?? (env.NODE_ENV === 'production' ? 'strict' : 'lax');
   return {
     httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure,
+    sameSite,
     expires: expiresAt,
     path: '/',
   };
 }
 
 export function getClearCookieOptions(): CookieOptions {
+  const secure = env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production';
+  const sameSite = env.COOKIE_SAME_SITE ?? (env.NODE_ENV === 'production' ? 'strict' : 'lax');
   return {
     httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure,
+    sameSite,
     path: '/',
   };
 }

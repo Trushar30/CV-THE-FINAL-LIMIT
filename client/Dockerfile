@@ -16,6 +16,10 @@ RUN npm ci
 # Copy client source code and configs
 COPY client ./client
 
+# Build-time API base URL (defaults to relative /api/v1 for Nginx reverse proxy)
+ARG VITE_API_URL=/api/v1
+ENV VITE_API_URL=${VITE_API_URL}
+
 # Build client production bundle
 RUN npm run build -w @corpverse/client
 

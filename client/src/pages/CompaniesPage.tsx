@@ -10,6 +10,7 @@ import { Badge } from '../components/ui/Badge/Badge';
 import { Button } from '../components/ui/Button/Button';
 import { Spinner } from '../components/ui/Spinner/Spinner';
 import { EmptyState } from '../components/ui/EmptyState/EmptyState';
+import { EmptyCompaniesIllustration } from '../components/ui/Icon';
 import {
   SearchIcon,
   StarIcon,
@@ -187,6 +188,7 @@ export function CompaniesPage(): ReactElement {
       {/* Empty State */}
       {!loading && !error && companies.length === 0 && (
         <EmptyState
+          illustration={<EmptyCompaniesIllustration size={128} />}
           title="No companies found"
           description="No enterprise organizations match your current search criteria. Try modifying your search keywords or clearing domain filters."
           action={

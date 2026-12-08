@@ -1,6 +1,6 @@
-import type { ReactElement, ChangeEvent } from 'react';
+import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth, type CareerRole, type PlatformRole } from '../../store/AuthContext';
+import { useAuth } from '../../store/AuthContext';
 import { useTheme } from '../../store/ThemeContext';
 import { Button } from '../ui/Button/Button';
 import { MenuIcon, ZapIcon, CoinIcon, SunIcon, MoonIcon } from '../ui/Icon';
@@ -17,27 +17,9 @@ export function Topbar({
   onToggleMobileMenu,
   title = 'CorpVerse Simulation Platform',
 }: TopbarProps): ReactElement {
-  const { user, switchCareerRole, switchPlatformRole, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
-
-  const handleRoleChange = (e: ChangeEvent<HTMLSelectElement>): void => {
-    const value = e.target.value;
-    if (value === 'ADMIN' || value === 'AI_MANAGER') {
-      switchPlatformRole(value as PlatformRole);
-      switchCareerRole('NONE');
-    } else {
-      switchPlatformRole('NONE');
-      switchCareerRole(value as CareerRole);
-    }
-  };
-
-  const currentRoleValue =
-    user?.platformRole === 'ADMIN'
-      ? 'ADMIN'
-      : user?.platformRole === 'AI_MANAGER'
-        ? 'AI_MANAGER'
-        : user?.careerRole || 'JOB_SEEKER';
 
   return (
     <header className={styles.topbar}>
@@ -52,10 +34,6 @@ export function Topbar({
         </button>
         <div className={styles.titleArea}>
           <span className={styles.pageTitle}>{title}</span>
-          <div className={styles.statusIndicator}>
-            <span className={styles.statusDot} />
-            <span>AI Gateway Connected</span>
-          </div>
         </div>
       </div>
 
@@ -78,23 +56,6 @@ export function Topbar({
               </span>
             </div>
           </div>
-        )}
-
-        {/* Role Switcher (Stub for testing permissions and views) */}
-        {user && (
-          <select
-            className={styles.roleSelect}
-            value={currentRoleValue}
-            onChange={handleRoleChange}
-            aria-label="Switch active simulation role"
-            title="Switch simulation role"
-          >
-            <option value="JOB_SEEKER">Role: Job Seeker</option>
-            <option value="EMPLOYEE">Role: Employee</option>
-            <option value="FOUNDER">Role: Founder</option>
-            <option value="ADMIN">Role: Platform Admin</option>
-            <option value="AI_MANAGER">Role: AI Manager</option>
-          </select>
         )}
 
         {/* Notifications Bell */}

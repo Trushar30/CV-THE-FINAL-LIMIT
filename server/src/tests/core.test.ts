@@ -7,6 +7,7 @@ import { AppError } from '../utils/errors.js';
 import { validate } from '../middleware/validate.js';
 import { logger } from '../utils/logger.js';
 import { getDatabaseState } from '../config/database.js';
+import { validateEnv, getAllowedOrigins } from '../config/env.js';
 
 describe('Server Core Architecture & Error Handling', () => {
   const testRouter = Router();
@@ -207,6 +208,42 @@ describe('Server Core Architecture & Error Handling', () => {
       expect(typeof state.connected).toBe('boolean');
       expect(typeof state.state).toBe('string');
       expect(typeof state.readyState).toBe('number');
+    });
+  });
+
+  describe('Production Environment & Origin Configuration', () => {
+    it('parses comma-separated CLIENT_ORIGIN and CORS_ORIGIN without duplicates', () => {
+      const origins = getAllowedOrigins({
+        CLIENT_ORIGIN: 'https://corpverse.app, https://www.corpverse.app',
+        CORS_ORIGIN: 'https://www.corpverse.app,https://admin.corpverse.app',
+      });
+      expect(origins).toEqual([
+        'https://corpverse.app',
+        'https://www.corpverse.app',
+        'https://admin.corpverse.app',
+      ]);
+    });
+
+    it('rejects insecure default dev secrets when NODE_ENV is production', () => {
+      expect(() =>
+        validateEnv({
+          NODE_ENV: 'production',
+          MONGODB_URI: 'mongodb://localhost:27017/corpverse',
+        })
+      ).toThrow(/insecure default secrets/i);
+    });
+
+    it('accepts strong unique secrets when NODE_ENV is production', () => {
+      const parsed = validateEnv({
+        NODE_ENV: 'production',
+        MONGODB_URI: 'mongodb+srv://cluster.mongodb.net/corpverse',
+        CLIENT_ORIGIN: 'https://corpverse.app',
+        JWT_ACCESS_SECRET: 'a'.repeat(32),
+        JWT_REFRESH_SECRET: 'b'.repeat(32),
+        AI_KEY_VAULT_SECRET: 'c'.repeat(32),
+      });
+      expect(parsed.NODE_ENV).toBe('production');
+      expect(parsed.CLIENT_ORIGIN).toBe('https://corpverse.app');
     });
   });
 });

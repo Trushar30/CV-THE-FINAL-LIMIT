@@ -271,3 +271,27 @@ button:active:not(:disabled),
   white-space: nowrap;
   border-width: 0;
 }
+
+/* Offscreen Animation Pause (optimize-web-animations) */
+.is-offscreen,
+.is-offscreen *,
+.is-offscreen::before,
+.is-offscreen::after,
+.is-offscreen *::before,
+.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .cv-animate-pulse,
+  .cv-animate-spin {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

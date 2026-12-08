@@ -130,7 +130,7 @@ export function MarketingLayout({ children }: MarketingLayoutProps): ReactElemen
 
           <div className={styles.footerBottom}>
             <span>&copy; {new Date().getFullYear()} CorpVerse Engine. Authoritative simulation architecture.</span>
-            <span>All AI systems nominal</span>
+            <span>Deterministic backend · Audit-logged simulation</span>
           </div>
         </div>
       </footer>

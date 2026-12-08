@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import { env } from './config/env.js';
+import { env, getAllowedOrigins } from './config/env.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { sanitizeNoSql } from './middleware/sanitize.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -34,21 +34,29 @@ export interface AppOptions {
 export function createApp(additionalRouter?: Router, options?: AppOptions): Express {
   const app = express();
 
+  // Respect reverse proxy headers (Nginx, ALB, Render, Railway) in production
+  if (env.NODE_ENV === 'production' || env.TRUST_PROXY) {
+    app.set('trust proxy', 1);
+  }
+
   // 1. Security Headers
   app.use(helmet());
 
   // 2. Cross-Origin Resource Sharing
-  const allowedOrigins = [
-    env.CLIENT_ORIGIN,
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://localhost:5175',
-    'http://localhost:3000',
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:5174',
-    'http://127.0.0.1:5175',
-    'http://127.0.0.1:3000',
-  ];
+  const devOrigins =
+    env.NODE_ENV !== 'production'
+      ? [
+          'http://localhost:5173',
+          'http://localhost:5174',
+          'http://localhost:5175',
+          'http://localhost:3000',
+          'http://127.0.0.1:5173',
+          'http://127.0.0.1:5174',
+          'http://127.0.0.1:5175',
+          'http://127.0.0.1:3000',
+        ]
+      : [];
+  const allowedOrigins = Array.from(new Set([...getAllowedOrigins(env), ...devOrigins]));
 
   app.use(
     cors({

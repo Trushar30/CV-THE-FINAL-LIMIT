@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button/Button';
 import { ProgressBar } from '../../components/ui/ProgressBar/ProgressBar';
 import { Spinner } from '../../components/ui/Spinner/Spinner';
 import { EmptyState } from '../../components/ui/EmptyState/EmptyState';
-import { ZapIcon, CheckCircle2Icon, XCircleIcon } from '../../components/ui/Icon';
+import { ZapIcon, CheckCircle2Icon, XCircleIcon, EmptyTasksIllustration } from '../../components/ui/Icon';
 import { useAuth } from '../../store/AuthContext';
 import {
   fetchTodayTasks,
@@ -377,6 +377,7 @@ export function WorkplaceDashboardPage(): ReactElement {
 
         {tasks.length === 0 ? (
           <EmptyState
+            illustration={<EmptyTasksIllustration size={128} />}
             title="No Tasks Available"
             description="Daily tasks are generated on-demand when opening the dashboard. Click below to refresh."
             action={

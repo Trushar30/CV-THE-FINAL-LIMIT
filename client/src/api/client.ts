@@ -12,6 +12,7 @@ export class ApiClient {
     this.baseUrl =
       baseUrl ||
       (import.meta.env.VITE_API_URL as string | undefined) ||
+      (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
       'http://localhost:5000/api/v1';
   }
 
@@ -35,8 +36,12 @@ export class ApiClient {
     endpoint: string,
     params?: Record<string, string | number | boolean | undefined>
   ): string {
+    const cleanBase = this.baseUrl.replace(/\/+$/, '');
     const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-    const url = new URL(`${this.baseUrl}${cleanEndpoint}`);
+    const combined = `${cleanBase}${cleanEndpoint}`;
+    const isAbsolute = /^https?:\/\//i.test(combined);
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+    const url = isAbsolute ? new URL(combined) : new URL(combined, origin);
 
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -46,7 +51,7 @@ export class ApiClient {
       });
     }
 
-    return url.toString();
+    return isAbsolute ? url.toString() : `${url.pathname}${url.search}`;
   }
 
   public async request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {

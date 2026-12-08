@@ -1,43 +1,48 @@
 # CorpVerse Engineering Handoff
 
 ## 1. What Was Done
-- **Multi-Port Localhost CORS & CSRF Origin Support (ADR-114):**
-  - **Identified Root Cause of "Failed to fetch":** The user was accessing the frontend at `http://localhost:5174` because another background project occupied port 5173. The server previously only allowed `http://localhost:5173` in its static CORS origin configuration, causing the browser to reject API requests with a CORS network error.
-  - **Dynamic Origin Resolution in `server/src/app.ts`:** Updated Express CORS middleware to dynamically accept `http://localhost:*` and `http://127.0.0.1:*` on any port in development mode, while preserving strict single-origin enforcement in production.
-  - **CSRF Origin Whitelist in `server/src/middleware/csrf.middleware.ts`:** Added ports 5174 and 5175, and development regex matching for any localhost port.
-  - **Vite API Reverse Proxy in `client/vite.config.ts`:** Configured `/api` proxy targeting `http://localhost:5000` with `changeOrigin: true`.
-  - **Verified Login:** Verified preflight OPTIONS and POST login with `Origin: http://localhost:5174` returning HTTP 200 with authentication tokens.
-- **Full Monorepo Verification:**
-  - Ran `npm run test --workspaces` (1,010 passing tests across 68 suites).
+- **MengTo/Skills Platform Uplift (ADR-115):**
+  - Applied anti-slop cleanup (`Topbar.tsx`, `MarketingLayout.tsx`, `LandingPage.tsx`), upgraded neutral multi-stop shadows (`themes.css`), added `useOffscreenAnimationPause` (`Skeleton.tsx`, `globals.css`), built Canvas 2D `<ThinkingIndicator />` (`StageChatPage.tsx`), created 4 line-interior SVG illustrations (`Illustrations.tsx`), and added operational AI proof disclosures, container guides, scroll progress rail, and border flashlight (`LandingPage.tsx`).
+- **Production Deployment Hardening & Guide (ADR-116):**
+  - Hardened `server/src/config/env.ts` (`validateEnv` rejecting default dev secrets in production, `getAllowedOrigins` parsing comma-separated `CLIENT_ORIGIN` & `CORS_ORIGIN`, `TRUST_PROXY`, `COOKIE_SECURE`, `COOKIE_SAME_SITE`).
+  - Updated `server/src/app.ts` (`trust proxy`), `server/src/middleware/csrf.middleware.ts`, and `server/src/controllers/auth.controller.ts`.
+  - Fixed `client/src/api/client.ts` to support relative `/api/v1` reverse-proxy paths, updated `client/Dockerfile` (`ARG VITE_API_URL=/api/v1`), `docker-compose.yml`, `client/.env.example`, and `server/.env.example`.
+  - Created comprehensive root deployment guide [DEPLOYMENT.md](../DEPLOYMENT.md).
 
 ## 2. Files Changed
-- `server/src/app.ts` — Dynamic CORS origin resolution for development.
-- `server/src/middleware/csrf.middleware.ts` — Expanded allowed origins and development regex matching.
-- `client/vite.config.ts` — Added `/api` proxy to development server.
-- `docs/DECISIONS.md` — Recorded ADR-114.
-- `docs/PROGRESS.md` — Logged TASK BUGFIX-CORS-PORT.
-- `docs/HANDOFF.md` — Overwritten with handoff details.
+- `DEPLOYMENT.md` — Complete step-by-step deployment runbook (Docker Compose & Cloud).
+- `docker-compose.yml`, `client/Dockerfile`, `client/.env.example`, `server/.env.example` — Production container & environment alignment.
+- `server/src/config/env.ts`, `server/src/app.ts`, `server/src/middleware/csrf.middleware.ts`, `server/src/controllers/auth.controller.ts`, `server/src/tests/core.test.ts` — Production validation, proxy trust, multi-origin CORS/CSRF, cookie overrides, and tests.
+- `client/src/api/client.ts`, `client/src/tests/apiClient.test.ts` — Relative `/api/v1` proxy URL resolution and tests.
+- `client/src/styles/themes.css`, `client/src/styles/globals.css`, `client/src/hooks/useOffscreenAnimationPause.ts`, `client/src/components/ui/Skeleton/*`, `client/src/components/ui/ThinkingIndicator/*`, `client/src/components/ui/Icon/Illustrations.tsx`, `client/src/components/ui/Icon/index.ts`, `client/src/components/ui/index.ts`, `client/src/components/layout/Topbar.tsx`, `client/src/components/layout/MarketingLayout.tsx`, `client/src/pages/LandingPage.tsx`, `client/src/pages/LandingPage.module.css`, `client/src/pages/career/StageChatPage.tsx`, `client/src/pages/employee/WorkplaceDashboardPage.tsx`, `client/src/pages/NotificationsPage.tsx`, `client/src/pages/JobsPage.tsx`, `client/src/pages/CompaniesPage.tsx`, `client/src/tests/skillsUplift.test.tsx`.
+- `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/PROGRESS.md`, `docs/HANDOFF.md`.
 
 ## 3. Current Repository State
-- **Monorepo Tests:** 1,010 passing tests (855 server tests across 48 suites, 155 client tests across 20 suites).
-- **Monorepo Linter:** `eslint .` passes with 0 errors and 0 warnings.
-- **Monorepo Build:** Clean production build across all workspaces.
+- **Server Tests:** `48` test files passed, `858` passed | `3` skipped (optional live provider tests).
+- **Client Tests:** `21` test files passed, `162` passed.
+- **Total Passing Tests:** `1,020` passing tests across `69` test files.
+- **Monorepo Build:** `npm run build` (`@corpverse/server` + `@corpverse/client`) succeeded with 0 errors.
+- **Linter Note:** `eslint` binary was not present in `node_modules/.bin` in this local environment; run `npm ci && npm run lint` in CI or local checkout before release.
 
 ## 4. Exact Next Steps
-1. In the browser at `http://localhost:5174/login`, click **Sign In to Workspace** (or click **Sign in as Demo User (Alex Chen)**).
-2. The user will authenticate immediately without any CORS or "Failed to fetch" error.
+1. Follow `DEPLOYMENT.md` Step 2 to generate production secrets (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `AI_KEY_VAULT_SECRET`).
+2. Choose **Option A (Docker Compose)** or **Option B (Cloud Hosting + MongoDB Atlas)** in `DEPLOYMENT.md` and deploy.
+3. Run the Step 6 smoke verification checklist against your live URLs.
 
 ## 5. Commands to Run
 ```bash
-# If server or client need restarting:
-npm run dev
+npm ci
+npm run test --workspaces
+npm run build
+docker compose up -d --build
 ```
 
 ## 6. Known Bugs or Open Items
-- None.
+- `eslint` CLI was missing from local `node_modules/.bin` (`npm ci` restores it).
+- Open specification questions `Q3` and `Q5` remain in `docs/OPEN_QUESTIONS.md`.
 
 ## 7. Conventional Commit Message
-`fix(auth): support dynamic localhost ports for CORS and CSRF in development`
+`feat: uplift UI from MengTo/Skills and harden production deployment with DEPLOYMENT.md`
 
 ## 8. Unsure Items
-- None.
+- Unstaged pre-existing diff in `package-lock.json` was intentionally excluded from this commit.

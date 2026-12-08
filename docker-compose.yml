@@ -30,14 +30,23 @@ services:
     environment:
       - PORT=4000
       - NODE_ENV=production
-      - MONGODB_URI=mongodb://mongodb:27017/corpverse
-      - CORS_ORIGIN=http://localhost:3000,http://localhost:80,http://localhost:4000
-      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-corpverse_production_jwt_access_secret_min32chars_key!}
-      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-corpverse_production_jwt_refresh_secret_min32chars_key!}
-      - COOKIE_SECRET=${COOKIE_SECRET:-corpverse_production_cookie_secret_min32chars_key!}
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/corpverse}
+      - CLIENT_ORIGIN=${CLIENT_ORIGIN:-http://localhost:3000,http://localhost:80,http://localhost:4000}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:3000,http://localhost:80,http://localhost:4000}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+      - TRUST_PROXY=${TRUST_PROXY:-true}
+      # Set COOKIE_SECURE=true in HTTPS production; false is for local HTTP Docker testing only
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      - COOKIE_SAME_SITE=${COOKIE_SAME_SITE:-lax}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-change_me_local_docker_jwt_access_secret_min_32_chars!}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-change_me_local_docker_jwt_refresh_secret_min_32_chars!}
+      - AI_KEY_VAULT_SECRET=${AI_KEY_VAULT_SECRET:-change_me_local_docker_vault_secret_min_32_chars!}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_RESUME_API_KEY=${GROQ_RESUME_API_KEY:-}
+      - EMAIL_SERVICE_TYPE=${EMAIL_SERVICE_TYPE:-console}
+      - EMAIL_FROM=${EMAIL_FROM:-CorpVerse <noreply@corpverse.com>}
     networks:
       - corpverse-net
     healthcheck:
@@ -51,6 +60,8 @@ services:
     build:
       context: .
       dockerfile: client/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
     container_name: corpverse-client
     restart: unless-stopped
     ports:

@@ -11,6 +11,7 @@ import {
 import { Badge } from '../../components/ui/Badge/Badge';
 import { Button } from '../../components/ui/Button/Button';
 import { Spinner } from '../../components/ui/Spinner/Spinner';
+import { ThinkingIndicator } from '../../components/ui/ThinkingIndicator/ThinkingIndicator';
 import {
   ArrowLeftIcon,
   BotIcon,
@@ -371,14 +372,15 @@ export function StageChatPage(): ReactElement {
           );
         })}
 
-        {/* Typing / Waiting Pulse */}
+        {/* Semantic AI Activity Indicator */}
         {(isWaitingAI || isSubmitting) && (
-          <div className={styles.typingContainer} data-testid="ai-typing-indicator">
-            <div className={styles.typingDots}>
-              <div className={styles.typingDot} />
-              <div className={styles.typingDot} />
-              <div className={styles.typingDot} />
-            </div>
+          <div
+            className={styles.typingContainer}
+            role="status"
+            aria-live="polite"
+            data-testid="ai-typing-indicator"
+          >
+            <ThinkingIndicator state="solving" size={20} aria-hidden="true" />
             <span className={styles.typingText}>
               AI Interviewer is evaluating your response...
             </span>

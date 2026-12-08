@@ -1,4 +1,5 @@
-import type { ReactElement, HTMLAttributes, CSSProperties } from 'react';
+import { useRef, type ReactElement, type HTMLAttributes, type CSSProperties } from 'react';
+import { useOffscreenAnimationPause } from '../../../hooks/useOffscreenAnimationPause';
 import styles from './Skeleton.module.css';
 
 export type SkeletonVariant = 'text' | 'circular' | 'rectangular' | 'card';
@@ -21,6 +22,10 @@ export function Skeleton({
   style,
   ...props
 }: SkeletonProps): ReactElement {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const isOffscreen = useOffscreenAnimationPause(rootRef);
+  const offscreenClass = isOffscreen ? 'is-offscreen' : '';
+
   const customStyle: CSSProperties = {
     ...style,
     ...(width !== undefined ? { width: typeof width === 'number' ? `${width}px` : width } : {}),
@@ -29,7 +34,13 @@ export function Skeleton({
 
   if (variant === 'text' && lines > 1) {
     return (
-      <div className={styles.stack} role="status" aria-label="Loading..." {...props}>
+      <div
+        ref={rootRef}
+        className={`${styles.stack} ${offscreenClass}`.trim()}
+        role="status"
+        aria-label="Loading..."
+        {...props}
+      >
         {Array.from({ length: lines }).map((_, index) => (
           <span
             key={index}
@@ -52,12 +63,14 @@ export function Skeleton({
 
   return (
     <div
+      ref={rootRef}
       role="status"
       aria-label="Loading..."
       className={`
         ${styles.skeleton}
         ${styles[`variant-${variant}`]}
         ${animated ? styles.animated : ''}
+        ${offscreenClass}
         ${className}
       `}
       style={customStyle}

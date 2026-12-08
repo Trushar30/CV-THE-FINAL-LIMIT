@@ -18,3 +18,4 @@ export * from './Motion/AnimatedNumber';
 export * from './Motion/StaggerList';
 export * from './Motion/PageTransition';
 export * from './GradientASCII/GradientASCII';
+export * from './ThinkingIndicator/ThinkingIndicator';

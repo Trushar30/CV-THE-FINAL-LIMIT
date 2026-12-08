@@ -89,4 +89,20 @@ describe('ApiClient Unit Test Suite', () => {
       expect.objectContaining({ method: 'GET' })
     );
   });
+
+  it('supports relative baseUrl (e.g. /api/v1 behind Nginx reverse proxy)', async () => {
+    const proxyClient = new ApiClient('/api/v1');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true, data: { ok: true } }),
+    } as Response);
+
+    await proxyClient.get('/jobs', { params: { domain: 'AI_ENGINEERING' } });
+
+    expect(fetchSpy).toHaveBeenCalledWith(
+      '/api/v1/jobs?domain=AI_ENGINEERING',
+      expect.objectContaining({ method: 'GET' })
+    );
+  });
 });

@@ -61,3 +61,10 @@
   flex-direction: column;
   width: 100%;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animated {
+    animation: none;
+    background: var(--cv-bg-surface-elevated);
+  }
+}

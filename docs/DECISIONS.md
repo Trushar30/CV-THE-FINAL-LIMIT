@@ -85,6 +85,8 @@ This document tracks all foundational architectural and technical decisions made
 - [ADR-112: Marketing Navigation Simplification & Minimalist Topbar Layout](#adr-112-marketing-navigation-simplification--minimalist-topbar-layout)
 - [ADR-113: Light (White) Theme Overhaul, Theme-Adaptive Hero Contrast, and ASCII Palettes](#adr-113-light-white-theme-overhaul-theme-adaptive-hero-contrast-and-ascii-palettes)
 - [ADR-114: Multi-Port Localhost CORS & CSRF Origin Resolution](#adr-114-multi-port-localhost-cors--csrf-origin-resolution)
+- [ADR-115: MengTo/Skills-Derived UI Polish, Operational AI Proof, ThinkingIndicator, Line Illustrations, and Offscreen Animation Pausing](#adr-115-mengtoskills-derived-ui-polish-operational-ai-proof-thinkingindicator-line-illustrations-and-offscreen-animation-pausing)
+- [ADR-116: Production Deployment Hardening, Multi-Origin CORS/CSRF, Proxy-Safe ApiClient & Deployment Guide](#adr-116-production-deployment-hardening-multi-origin-corscsrf-proxy-safe-apiclient--deployment-guide)
 
 ---
 
@@ -2215,6 +2217,43 @@ This document tracks all foundational architectural and technical decisions made
   - Tested preflight `OPTIONS http://localhost:5000/api/v1/auth/login` with `Origin: http://localhost:5174` returning HTTP 204 with `Access-Control-Allow-Origin: http://localhost:5174` and `Access-Control-Allow-Credentials: true`.
   - Tested `POST http://localhost:5000/api/v1/auth/login` with `Origin: http://localhost:5174` returning HTTP 200 OK with valid JWT and user payload.
   - Monorepo test suite: 1,010/1,010 tests passing.
+
+---
+
+### ADR-115: MengTo/Skills-Derived UI Polish, Operational AI Proof, ThinkingIndicator, Line Illustrations, and Offscreen Animation Pausing
+
+- **Status:** ACCEPTED
+- **Context:**
+  - Audited `https://github.com/MengTo/Skills.git` (274 skills across 12 categories) and identified 24 applicable frontend, illustration, motion, and verification skills compatible with CorpVerse's locked ADR-013 (Vanilla CSS + CSS Modules) and ADR-096 (Linear/Vercel/Stripe restraint, zero neon glows).
+  - Identified concrete UI/UX gaps in CorpVerse: hardcoded static `"AI Gateway Connected"` pill in `Topbar.tsx`, hardcoded primary CTA label and Redis mention in `LandingPage.tsx` sample transcript, consecutive 3-card grids, generic typing bounce dots in `StageChatPage.tsx`, basic 2-stop shadows in `themes.css`, unpaused offscreen `Skeleton` shimmer animations, and minimal icon-only empty states on Jobs/Companies/Notifications/Workplace pages.
+- **Decision:**
+  - **Anti-Slop & Truthful Telemetry:** Removed the static `"AI Gateway Connected"` pulsing pill from `Topbar.tsx` and unused commented role-switcher locals; replaced `"All AI systems nominal"` in `MarketingLayout.tsx` with accurate `"Deterministic backend · Audit-logged simulation"`; fixed `LandingPage.tsx` primary CTA to render `{primaryCta.label}` dynamically, streamlined hero actions to 1 primary + 1 secondary CTA, updated sample interview transcript to reference MongoDB atomic queue idempotency, and labeled the kernel window `SAMPLE WORKFLOW`.
+  - **Operational Enterprise AI & Architectural Layout (`LandingPage.tsx`):** Converted the 3-stage Career Lifecycle into a numbered `01`–`03` architectural split specification, added an accessible `Authoritative System Boundaries` disclosure section (EXP Clamping, Multi-Provider Failover, Dual-Role & Audit Isolation, Warning Decay & Bankruptcy), added `container-lines` vertical guides + corner markers, a compositor-only (`scaleX`) scroll progress rail on the 10-Level Career Track, and pointer-tracked border flashlight (`--cv-flashlight-x/y`) on Specialization cards (disabled on coarse pointers and `prefers-reduced-motion`).
+  - **Neutral Layered Shadows (`themes.css`):** Upgraded `--cv-shadow-sm/md/lg` to multi-stop neutral shadows with 1px hairline rings while keeping `--cv-shadow-glow-*` at transparent.
+  - **Offscreen Animation Hardening & `ThinkingIndicator`:** Added `useOffscreenAnimationPause` (`IntersectionObserver`) and `.is-offscreen` CSS pause rule in `globals.css` wired into `Skeleton.tsx`. Implemented zero-dependency Canvas 2D `<ThinkingIndicator />` (`working`, `searching`, `solving`, `composing`; `20 | 64` sizes; offscreen, hidden-tab, and reduced-motion safe) and integrated it into `StageChatPage.tsx` with `role="status" aria-live="polite"`.
+  - **Line-Interior Architectural Illustrations:** Created `Illustrations.tsx` (`EmptyTasksIllustration`, `EmptyNotificationsIllustration`, `EmptyJobsIllustration`, `EmptyCompaniesIllustration`) and wired them into `WorkplaceDashboardPage`, `NotificationsPage`, `JobsPage`, and `CompaniesPage`.
+
+---
+
+### ADR-116: Production Deployment Hardening, Multi-Origin CORS/CSRF, Proxy-Safe ApiClient & Deployment Guide
+
+- **Status:** ACCEPTED
+- **Context:**
+  - Auditing `docker-compose.yml`, `client/Dockerfile`, `client/nginx.conf`, `client/src/api/client.ts`, `server/src/config/env.ts`, `server/src/app.ts`, `server/src/middleware/csrf.middleware.ts`, and `server/src/controllers/auth.controller.ts` exposed several deployment blockers:
+    1. `docker-compose.yml` passed `CORS_ORIGIN` while `env.ts` only read single-origin `CLIENT_ORIGIN` and lacked `AI_KEY_VAULT_SECRET`, `APP_URL`, and `GROQ_RESUME_API_KEY`.
+    2. `env.ts` allowed hardcoded `'development_...'` default secrets even when `NODE_ENV === 'production'`.
+    3. `app.ts` lacked `trust proxy` for reverse-proxy deployments (Nginx, ALB, Render, Railway).
+    4. `ApiClient.buildUrl()` threw `Invalid URL` on relative base paths like `/api/v1` required by Nginx reverse proxies, and `client/Dockerfile` omitted build-time `VITE_API_URL=/api/v1`.
+    5. `auth.controller.ts` cookie flags needed configurable `COOKIE_SECURE` / `COOKIE_SAME_SITE` overrides for local HTTP Compose vs cross-domain HTTPS cloud deployments while preserving strict production defaults.
+- **Decision:**
+  - Updated `server/src/config/env.ts` with `validateEnv` (fail-fast in `production` if default dev secrets remain), `getAllowedOrigins` (deduplicated comma-separated `CLIENT_ORIGIN` + `CORS_ORIGIN`), `TRUST_PROXY`, `COOKIE_SECURE`, and `COOKIE_SAME_SITE`.
+  - Updated `server/src/app.ts` (`trust proxy` when `production` or `TRUST_PROXY`, production-strict origin list) and `csrf.middleware.ts` (shared `getAllowedOrigins`).
+  - Updated `server/src/controllers/auth.controller.ts` cookie helpers to honor optional `COOKIE_SECURE` and `COOKIE_SAME_SITE` overrides while keeping `secure: true, sameSite: 'strict'` as production defaults.
+  - Updated `client/src/api/client.ts` to support relative `/api/v1` paths and `VITE_API_URL` / `VITE_API_BASE_URL`, `client/Dockerfile` to pass `ARG VITE_API_URL=/api/v1`, `docker-compose.yml`, `client/.env.example`, and `server/.env.example`.
+  - Authored complete step-by-step `DEPLOYMENT.md` at repository root.
+- **Verification:**
+  - Added tests in `server/src/tests/core.test.ts` (3 new tests) and `client/src/tests/apiClient.test.ts` (1 new test).
+  - Verified `npm run build` (0 errors) and `npm run test --workspaces` (48 server files: 858 passed, 3 skipped; 21 client files: 162 passed).
 
 
 

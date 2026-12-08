@@ -35,10 +35,10 @@
   --cv-brand-primary-active-text: #a5b4fc;
   --cv-brand-primary-active-border: rgba(99, 102, 241, 0.3);
 
-  /* Subtle Restrained Shadows */
-  --cv-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --cv-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
-  --cv-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
+  /* Subtle Restrained Shadows — Neutral Layered Elevation + Hairline Ring */
+  --cv-shadow-sm: 0 2px 3px -1px rgba(0, 0, 0, 0.45), 0 1px 0 0 rgba(255, 255, 255, 0.03), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --cv-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.4), 0 6px 10px -3px rgba(0, 0, 0, 0.45), 0 14px 22px -8px rgba(0, 0, 0, 0.5);
+  --cv-shadow-lg: 0 2.8px 2.2px rgba(0, 0, 0, 0.16), 0 6.7px 5.3px rgba(0, 0, 0, 0.22), 0 12.5px 10px rgba(0, 0, 0, 0.28), 0 22.3px 17.9px rgba(0, 0, 0, 0.34), 0 41.8px 33.4px rgba(0, 0, 0, 0.42);
   --cv-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
 
   /* Neon Glows Removed — Mapped to Zero / Non-Saturated */
@@ -89,10 +89,10 @@
   --cv-brand-primary-active-text: var(--cv-brand-600);
   --cv-brand-primary-active-border: rgba(79, 70, 229, 0.25);
 
-  /* Multi-Layered Diffused Shadows */
-  --cv-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --cv-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-  --cv-shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  /* Multi-Layered Neutral Shadows (Beautiful Shadows Discipline) */
+  --cv-shadow-sm: 0 2px 3px -1px rgba(0, 0, 0, 0.1), 0 1px 0 0 rgba(25, 28, 33, 0.02), 0 0 0 1px rgba(25, 28, 33, 0.08);
+  --cv-shadow-md: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -0.5px rgba(0, 0, 0, 0.06), 0 3px 3px -1.5px rgba(0, 0, 0, 0.06), 0 6px 6px -3px rgba(0, 0, 0, 0.06), 0 12px 12px -6px rgba(0, 0, 0, 0.06), 0 24px 24px -12px rgba(0, 0, 0, 0.06);
+  --cv-shadow-lg: 0 2.8px 2.2px rgba(0, 0, 0, 0.034), 0 6.7px 5.3px rgba(0, 0, 0, 0.048), 0 12.5px 10px rgba(0, 0, 0, 0.06), 0 22.3px 17.9px rgba(0, 0, 0, 0.072), 0 41.8px 33.4px rgba(0, 0, 0, 0.086), 0 100px 80px rgba(0, 0, 0, 0.12);
   --cv-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
 
   /* Neon Glows Removed — Mapped to Zero / Non-Saturated */

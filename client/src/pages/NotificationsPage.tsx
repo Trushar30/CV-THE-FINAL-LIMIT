@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { notificationsApi, type NotificationItem } from '../api/notifications';
 import { useToast } from '../components/ui/Toast/ToastContext';
 import { Button, Spinner, EmptyState, Badge } from '../components/ui';
+import { EmptyNotificationsIllustration } from '../components/ui/Icon';
 import {
   ZapIcon,
   AlertCircleIcon,
@@ -208,6 +209,7 @@ export const NotificationsPage: React.FC = () => {
         </div>
       ) : filteredNotifications.length === 0 ? (
         <EmptyState
+          illustration={<EmptyNotificationsIllustration size={128} />}
           title={activeTab === 'UNREAD' ? 'Zero Unread Alerts' : 'No Notifications'}
           description={
             activeTab === 'UNREAD'

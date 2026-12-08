@@ -5,6 +5,7 @@ import { Badge } from '../components/ui/Badge/Badge';
 import { Button } from '../components/ui/Button/Button';
 import { Spinner } from '../components/ui/Spinner/Spinner';
 import { EmptyState } from '../components/ui/EmptyState/EmptyState';
+import { EmptyJobsIllustration } from '../components/ui/Icon';
 import {
   BriefcaseIcon,
   SearchIcon,
@@ -215,6 +216,7 @@ export function JobsPage(): ReactElement {
       {/* Empty State */}
       {!loading && !error && jobs.length === 0 && (
         <EmptyState
+          illustration={<EmptyJobsIllustration size={128} />}
           title="No open positions found"
           description="We couldn't find any job requisitions matching your filter parameters. Try expanding your level range or clearing keywords."
           action={
