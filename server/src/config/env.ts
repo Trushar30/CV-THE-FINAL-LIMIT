@@ -18,6 +18,16 @@ const envSchema = z.object({
     .transform((val) => val === 'true'),
   COOKIE_SECURE: z.enum(['true', 'false']).optional(),
   COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).optional(),
+  KEEP_ALIVE_URL: z
+    .string()
+    .optional()
+    .transform((val) => (val && val.trim().length > 0 ? val.trim() : undefined))
+    .pipe(z.string().url().optional()),
+  KEEP_ALIVE_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .min(60_000)
+    .default(9 * 60 * 1000),
   MONGODB_URI: z
     .string()
     .min(1, 'MONGODB_URI is required')

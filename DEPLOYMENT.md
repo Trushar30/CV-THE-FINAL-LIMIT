@@ -155,16 +155,16 @@ When deploying on a VPS (Ubuntu/Debian) with a domain (e.g., `corpverse.yourdoma
    mongodb+srv://<user>:<password>@<cluster>.mongodb.net/corpverse?retryWrites=true&w=majority
    ```
 
-#### B2. Deploy Backend (`@corpverse/server`) on Render / Railway / Fly.io
-1. Connect your GitHub repository.
-2. Configure the service:
-   - **Root Directory:** `.` (monorepo root, so npm workspaces resolve correctly)
-   - **Build Command:** `npm ci && npm run build -w @corpverse/server`
-   - **Start Command:** `npm run start -w @corpverse/server` (runs `node dist/server.js`)
-   - **Health Check Path:** `/api/health`
-3. Set Environment Variables on the backend service:
+#### B2. Deploy Backend (`@corpverse/server`) on Railway (Recommended — Preconfigured) / Render / Fly.io
+
+CorpVerse includes a preconfigured **`railway.toml`** at the repository root that builds `server/Dockerfile`, enables `/api/health` checks, sets `sleepApplication = false`, and restarts automatically on failure.
+
+1. Connect your GitHub repository in Railway (**New Project → Deploy from GitHub Repo**).
+2. Railway reads `railway.toml` automatically (`builder = "DOCKERFILE"`, `dockerfilePath = "server/Dockerfile"`).
+   - Railway injects `PORT` dynamically at runtime, and both `server.ts` and `server/Dockerfile` `HEALTHCHECK` honor `process.env.PORT`.
+   - Under **Settings → Networking → Public Networking**, click **Generate Domain** (e.g. `https://corpverse-server.up.railway.app`).
+3. Set Environment Variables in Railway (**Variables** tab):
    - `NODE_ENV=production`
-   - `PORT=5000` (or platform-injected `PORT`)
    - `TRUST_PROXY=true`
    - `MONGODB_URI=<your-atlas-connection-string>`
    - `CLIENT_ORIGIN=https://your-frontend-domain.com` (comma-separated if multiple, e.g. `https://app.example.com,https://www.example.com`)
@@ -179,11 +179,19 @@ When deploying on a VPS (Ubuntu/Debian) with a domain (e.g., `corpverse.yourdoma
    - `EMAIL_SERVICE_TYPE=smtp` (or `console` for testing)
    - `EMAIL_FROM=CorpVerse <noreply@yourdomain.com>`
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` (if `smtp`)
-4. **CRITICAL — Cookie Settings for Cross-Domain Hosting:**
+   - Optional self-ping: `KEEP_ALIVE_URL=https://corpverse-server.up.railway.app/api/health` and `KEEP_ALIVE_INTERVAL_MS=540000` (9 min).
+4. **Keep Railway Alive Automatically (Free-Tier / App-Sleeping Protection):**
+   - An in-process `setInterval` inside a container freezes if the host puts an idle container to sleep, so CorpVerse ships **`.github/workflows/keep-alive.yml`** (runs every 10 minutes via GitHub Actions).
+   - Enable it in 10 seconds:
+     1. Go to your GitHub repo → **Settings → Secrets and variables → Actions → Variables**.
+     2. Click **New repository variable** → Name: `RAILWAY_HEALTH_URL`, Value: `https://your-railway-domain.up.railway.app/api/health`.
+     3. Go to **Actions → Keep Backend Alive → Run workflow** once to confirm it prints `"Backend responded healthy."`.
+   - *Note on Railway Free/Trial Limits:* Railway free plans allocate monthly compute credits/hours. External pings keep the service warm and responsive while credits are available, but do not extend Railway's billing credit cap.
+5. **CRITICAL — Cookie Settings for Cross-Domain Hosting:**
    - **Same-Site / Custom Subdomains** (e.g., Frontend `https://app.yourdomain.com`, Backend `https://api.yourdomain.com` or `/api` rewrite):
      - `COOKIE_SECURE=true`
      - `COOKIE_SAME_SITE=strict` (or `lax`)
-   - **Different Root Domains** (e.g., `https://corpverse.vercel.app` calling `https://corpverse-api.onrender.com`):
+   - **Different Root Domains** (e.g., `https://corpverse.vercel.app` calling `https://corpverse-server.up.railway.app`):
      - `COOKIE_SECURE=true`
      - `COOKIE_SAME_SITE=none` (required by browsers so the `httpOnly` `refreshToken` cookie is sent cross-site)
 

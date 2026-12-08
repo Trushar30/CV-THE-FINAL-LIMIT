@@ -87,6 +87,7 @@ This document tracks all foundational architectural and technical decisions made
 - [ADR-114: Multi-Port Localhost CORS & CSRF Origin Resolution](#adr-114-multi-port-localhost-cors--csrf-origin-resolution)
 - [ADR-115: MengTo/Skills-Derived UI Polish, Operational AI Proof, ThinkingIndicator, Line Illustrations, and Offscreen Animation Pausing](#adr-115-mengtoskills-derived-ui-polish-operational-ai-proof-thinkingindicator-line-illustrations-and-offscreen-animation-pausing)
 - [ADR-116: Production Deployment Hardening, Multi-Origin CORS/CSRF, Proxy-Safe ApiClient & Deployment Guide](#adr-116-production-deployment-hardening-multi-origin-corscsrf-proxy-safe-apiclient--deployment-guide)
+- [ADR-117: Railway Deployment Configuration & Automatic Keep-Alive Architecture](#adr-117-railway-deployment-configuration--automatic-keep-alive-architecture)
 
 ---
 
@@ -2254,6 +2255,24 @@ This document tracks all foundational architectural and technical decisions made
 - **Verification:**
   - Added tests in `server/src/tests/core.test.ts` (3 new tests) and `client/src/tests/apiClient.test.ts` (1 new test).
   - Verified `npm run build` (0 errors) and `npm run test --workspaces` (48 server files: 858 passed, 3 skipped; 21 client files: 162 passed).
+
+---
+
+### ADR-117: Railway Deployment Configuration & Automatic Keep-Alive Architecture
+
+- **Status:** ACCEPTED
+- **Context:**
+  - The user plans to deploy `@corpverse/server` on Railway's free tier and requested an automatic keep-alive mechanism.
+  - Because an internal `setInterval` inside a container pauses if the host sleeps an idle container, and Railway assigns `PORT` dynamically at runtime while `server/Dockerfile` previously hardcoded `4000` in its `HEALTHCHECK`, both external and container-level readiness were needed.
+- **Decision:**
+  - Added root `railway.toml` specifying `builder = "DOCKERFILE"`, `dockerfilePath = "server/Dockerfile"`, `healthcheckPath = "/api/health"`, `healthcheckTimeout = 120`, `sleepApplication = false`, and `restartPolicyType = "ON_FAILURE"`.
+  - Updated `server/Dockerfile` `HEALTHCHECK` to resolve `process.env.PORT || 4000` dynamically.
+  - Added `.github/workflows/keep-alive.yml` running every 10 minutes (`*/10 * * * *`) + `workflow_dispatch` to ping `RAILWAY_HEALTH_URL` externally over HTTPS (no-op if variable is unset).
+  - Added optional defense-in-depth `startKeepAlive()` (`server/src/utils/keepAlive.ts`) driven by `KEEP_ALIVE_URL` and `KEEP_ALIVE_INTERVAL_MS` in `server/src/config/env.ts` and cleaned up on graceful shutdown in `server/src/server.ts`.
+  - Restored placeholder `DEV_*_DEFAULT` values in `server/src/config/env.ts` so real secrets are never committed to source control.
+- **Verification:**
+  - Added `server/src/tests/keepAlive.test.ts` (3 tests passing).
+  - Verified `@corpverse/server` build (`tsc -p tsconfig.build.json`) and tests (`49` test files: `861` passed, `3` skipped).
 
 
 

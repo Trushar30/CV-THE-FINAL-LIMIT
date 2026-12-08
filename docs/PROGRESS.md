@@ -97,6 +97,7 @@
   - `TASK BUGFIX-CORS-PORT`: Multi-Port Localhost CORS & CSRF Dynamic Origin Support (ADR-114: Added dynamic origin resolution for `localhost:*` and `127.0.0.1:*` in development, updated `csrf.middleware.ts`, and added `/api` proxy in `vite.config.ts`, resolving `Failed to fetch` on port 5174).
   - `TASK SKILLS-UPLIFT`: MengTo/Skills-Derived UI Polish, Operational Enterprise AI Proof, Semantic `ThinkingIndicator`, Line-Interior Illustrations & Offscreen Animation Pausing (ADR-115: Removed fake static gateway indicator in `Topbar.tsx`, cleaned `MarketingLayout.tsx` footer, upgraded `--cv-shadow-sm/md/lg` to neutral multi-stop elevation with hairline rings, added `useOffscreenAnimationPause` to `Skeleton.tsx`, built Canvas 2D `ThinkingIndicator` for `StageChatPage.tsx`, created 4 line-interior SVG empty-state illustrations in `Illustrations.tsx`, and upgraded `LandingPage.tsx` with dynamic primary CTA, numbered lifecycle specs, interactive `Authoritative System Boundaries` disclosure rows, compositor scroll-progress rail, and pointer-tracked border flashlight; 21 client test files / 161 tests passing, 48 server test files / 855 tests passing [3 optional live skipped], clean monorepo build).
   - `TASK DEPLOY-READY`: Production Deployment Hardening & Step-by-Step Guide (ADR-116: Added production secret fail-fast validation, multi-origin `CLIENT_ORIGIN` + `CORS_ORIGIN` parsing, `TRUST_PROXY`, configurable `COOKIE_SECURE`/`COOKIE_SAME_SITE`, relative `/api/v1` support in `ApiClient`, `VITE_API_URL=/api/v1` build arg in `client/Dockerfile`, updated `docker-compose.yml` & `.env.example` templates, authored root `DEPLOYMENT.md`, verified 1,020 passing tests [858 server + 162 client, 3 skipped] and clean monorepo build).
+  - `TASK RAILWAY-KEEPALIVE`: Railway Deployment Config & Automatic Keep-Alive (ADR-117: Added `railway.toml`, `.github/workflows/keep-alive.yml` 10-minute external cron ping, `server/src/utils/keepAlive.ts`, dynamic `PORT` healthcheck in `server/Dockerfile`, updated `DEPLOYMENT.md`, restored safe dev defaults in `env.ts`, added 3 tests in `keepAlive.test.ts`; 49 server test files / 861 tests passing [3 skipped], clean server build).
 - **Current Status:** All 10 Phases, 5 Frontend Redesign Phases, Theme Polish, and Final System Verification completed. Production ready.
 - **Next Task:** Production verification & user demo.
 
@@ -838,6 +839,13 @@ Built `AnalyticsController` and mounted 9 routes under `/api/admin/analytics/*` 
   4. Fixed `ApiClient.buildUrl()` in `client/src/api/client.ts` to support relative reverse-proxy paths (`/api/v1`) and updated `client/Dockerfile`, `docker-compose.yml`, `client/.env.example`, and `server/.env.example`.
   5. Authored comprehensive step-by-step `DEPLOYMENT.md` covering prerequisites, secrets, Docker Compose, Cloud hosting (Vercel/Netlify + Render/Railway + Atlas), seeding, smoke verification, backups, and troubleshooting.
   6. Verified: 858 server tests passing (3 skipped), 162 client tests passing, and clean monorepo build.
+
+- **`TASK RAILWAY-KEEPALIVE` (Railway Deployment Config & Automatic Keep-Alive - ADR-117):**
+  1. Added `railway.toml` configured for `server/Dockerfile`, `/api/health`, `sleepApplication = false`, and `ON_FAILURE` restarts.
+  2. Added `.github/workflows/keep-alive.yml` to ping `RAILWAY_HEALTH_URL` externally every 10 minutes via GitHub Actions.
+  3. Added optional `startKeepAlive()` (`server/src/utils/keepAlive.ts`) wired into `server/src/server.ts` and `KEEP_ALIVE_URL`/`KEEP_ALIVE_INTERVAL_MS` in `server/src/config/env.ts` (restoring safe default dev placeholders).
+  4. Updated `server/Dockerfile` `HEALTHCHECK` to support Railway's dynamic `PORT` and documented setup in `DEPLOYMENT.md`.
+  5. Verified: 49 server test files / 861 tests passing (3 skipped) including `keepAlive.test.ts`, and clean `@corpverse/server` build.
 
 
 

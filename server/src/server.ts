@@ -11,6 +11,7 @@ import './services/resume/resumeAnalysis.service.js';
 import './services/career/atsScreening.service.js';
 import './services/career/stageEngine.service.js';
 import { logger } from './utils/logger.js';
+import { startKeepAlive } from './utils/keepAlive.js';
 
 const app = createApp();
 
@@ -33,12 +34,19 @@ async function bootstrap(): Promise<void> {
       );
     }
 
+    const keepAlive = startKeepAlive({
+      url: env.KEEP_ALIVE_URL,
+      intervalMs: env.KEEP_ALIVE_INTERVAL_MS,
+      nodeEnv: env.NODE_ENV,
+    });
+
     server = app.listen(env.PORT, () => {
       logger.info(`[CorpVerse Server] Listening on port ${env.PORT} in ${env.NODE_ENV} mode`);
       logger.info(`[CorpVerse Server] Health endpoint: http://localhost:${env.PORT}/api/health`);
     });
 
     registerGracefulShutdown(async () => {
+      keepAlive?.stop();
       defaultAIWorker.stop();
       if (server) {
         await new Promise<void>((resolve, reject) => {

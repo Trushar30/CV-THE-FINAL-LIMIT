@@ -1,0 +1,24 @@
+name: Keep Backend Alive
+
+on:
+  schedule:
+    # Ping every 10 minutes to keep free-tier Railway/Render backend warm
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend /api/health endpoint
+        env:
+          RAILWAY_HEALTH_URL: ${{ vars.RAILWAY_HEALTH_URL || secrets.RAILWAY_HEALTH_URL }}
+        run: |
+          if [ -z "$RAILWAY_HEALTH_URL" ]; then
+            echo "RAILWAY_HEALTH_URL is not configured in GitHub Repository Variables or Secrets. Skipping ping."
+            exit 0
+          fi
+          echo "Pinging $RAILWAY_HEALTH_URL ..."
+          curl --fail --silent --show-error --max-time 20 "$RAILWAY_HEALTH_URL"
+          echo ""
+          echo "Backend responded healthy."
