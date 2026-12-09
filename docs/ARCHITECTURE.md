@@ -1684,7 +1684,7 @@ All workflows altering balances, roles, company headcount, or multiple relationa
 ### 30.1 Layout Segregation & Shell Boundaries
 - **Marketing Shell (`MarketingLayout.tsx`):**
   - Standalone layout dedicated to marketing and public orientation.
-  - Sticky header with brand logo, anchored navigation, theme toggle (Sun/Moon), and dynamic action button (`Sign In` / `Get Started` for guests, `Go to Workspace →` for authenticated users).
+  - Fixed floating translucent glass capsule (`position: fixed`) with architectural corner reticles, custom prism emblem, `IntersectionObserver` 3-node section compass (`01 Lifecycle`, `02 Boundaries`, `03 Ladder`), compositor scroll progress filament, theme toggle (Sun/Moon), and dynamic action button (`Sign In` / `Get Started` for guests, `Go to Workspace →` for authenticated users).
   - Restrained multi-column corporate footer and system status indicator.
   - Excludes internal sidebar and economic balance indicators.
 - **Application Shell (`AppShell.tsx`):**

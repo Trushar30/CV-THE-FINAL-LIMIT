@@ -97,7 +97,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: var(--cv-space-16) var(--cv-space-6) var(--cv-space-12);
+  padding: calc(var(--cv-space-16) + 64px) var(--cv-space-6) var(--cv-space-12);
   max-width: 960px;
   margin: 0 auto;
   pointer-events: none;

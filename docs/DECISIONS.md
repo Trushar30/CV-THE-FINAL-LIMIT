@@ -88,6 +88,7 @@ This document tracks all foundational architectural and technical decisions made
 - [ADR-115: MengTo/Skills-Derived UI Polish, Operational AI Proof, ThinkingIndicator, Line Illustrations, and Offscreen Animation Pausing](#adr-115-mengtoskills-derived-ui-polish-operational-ai-proof-thinkingindicator-line-illustrations-and-offscreen-animation-pausing)
 - [ADR-116: Production Deployment Hardening, Multi-Origin CORS/CSRF, Proxy-Safe ApiClient & Deployment Guide](#adr-116-production-deployment-hardening-multi-origin-corscsrf-proxy-safe-apiclient--deployment-guide)
 - [ADR-117: Railway Deployment Configuration & Automatic Keep-Alive Architecture](#adr-117-railway-deployment-configuration--automatic-keep-alive-architecture)
+- [ADR-118: Transparent Architectural Glass Landing Navbar & Section Compass](#adr-118-transparent-architectural-glass-landing-navbar--section-compass)
 
 ---
 
@@ -2273,6 +2274,27 @@ This document tracks all foundational architectural and technical decisions made
 - **Verification:**
   - Added `server/src/tests/keepAlive.test.ts` (3 tests passing).
   - Verified `@corpverse/server` build (`tsc -p tsconfig.build.json`) and tests (`49` test files: `861` passed, `3` skipped).
+
+---
+
+### ADR-118: Transparent Architectural Glass Landing Navbar & Section Compass
+
+- **Status:** ACCEPTED
+- **Context:**
+  - The marketing landing header in `MarketingLayout.tsx` previously used an opaque `position: sticky` full-width bar (`background-color: var(--cv-bg-surface)`), preventing the hero WebGL `<GradientASCII />` canvas from extending cleanly behind the navbar.
+  - The user requested a unique, creative landing page navbar with a transparent feel, confirming the proposed floating glass capsule + compact section compass design.
+- **Decision:**
+  - **Fixed Floating Glass Capsule (`MarketingLayout.tsx` & `MarketingLayout.module.css`):**
+    - Converted `<header>` to `position: fixed; pointer-events: none` with `background: transparent` so the hero ASCII canvas renders uninterrupted to the top viewport edge.
+    - Centered a `.navCapsule` (`pointer-events: auto`) with translucent multi-stop glass (`backdrop-filter: blur(18px) saturate(150%)`), scroll-adaptive frost (`data-scrolled`), and dark/light calibration (`data-theme`).
+    - Added 4 architectural corner brackets (`.bracketTL/TR/BL/BR`), custom geometric prism SVG mark (`CorpVersePrismMark`) + `SIM·V1` badge, compositor `scaleX` scroll progress filament (`.scrollFill`), and `requestAnimationFrame`-throttled pointer-tracked optical sheen (`.capsuleSheen`), disabled for coarse pointers and `prefers-reduced-motion`.
+  - **Compact Section Compass (Refining ADR-112):**
+    - Replaced ADR-112's empty center slot with a compact 3-node in-page section compass (`01 Lifecycle`, `02 Boundaries`, `03 Ladder`) tracked via `IntersectionObserver` and animated with `motion.span` (`layoutId="marketing-nav-active-pill"`, `SPRING_FAST`), avoiding duplicate external route links while giving immediate section orientation on desktop (`>900px`).
+  - **Hero Clearance (`LandingPage.module.css`):**
+    - Increased `.heroSection` top padding to `calc(var(--cv-space-16) + 64px)` so hero content sits clearly below the fixed transparent capsule.
+- **Verification:**
+  - Added `client/src/tests/marketingNavbar.test.tsx` (5 tests passing).
+  - Verified client Vitest suite (`22` test files, `167/167` tests passing), client ESLint (`eslint src --ext .ts,.tsx` 0 errors), and client production build (`tsc && vite build`, built in 2.27s).
 
 
 
